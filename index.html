@@ -1,0 +1,360 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font-sans);}
+.app{padding:1rem 0;direction:rtl;}
+.tabs{display:flex;gap:8px;margin-bottom:1rem;}
+.tab{padding:8px 18px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;font-size:13px;font-weight:500;}
+.tab.active{background:#1F3864;color:#fff;border-color:#1F3864;}
+.screen{display:none;}
+.screen.active{display:block;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem;}
+.card-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:1rem;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:13px;color:var(--color-text-secondary);}
+input,select{width:100%;padding:8px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:14px;}
+input[readonly]{color:var(--color-text-secondary);cursor:default;}
+.btn{padding:9px 18px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer;font-size:13px;font-weight:500;}
+.btn:hover{background:var(--color-background-tertiary);}
+.btn-primary{background:#1F3864;color:#fff;border-color:#1F3864;}
+.btn-primary:hover{opacity:.9;}
+.btn-danger{background:var(--color-background-danger);color:var(--color-text-danger);border-color:var(--color-border-danger);}
+.btn-full{width:100%;padding:12px;font-size:15px;}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{background:var(--color-background-secondary);padding:8px 10px;text-align:right;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);}
+.tbl td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500;}
+.badge-ok{background:var(--color-background-success);color:var(--color-text-success);}
+.badge-warn{background:var(--color-background-warning);color:var(--color-text-warning);}
+.badge-out{background:var(--color-background-danger);color:var(--color-text-danger);}
+.prod-row{display:grid;grid-template-columns:2fr 80px 100px 36px;gap:8px;align-items:center;margin-bottom:8px;}
+.prod-row-hdr{display:grid;grid-template-columns:2fr 80px 100px 36px;gap:8px;margin-bottom:6px;}
+.prod-row-hdr span{font-size:12px;color:var(--color-text-secondary);font-weight:500;}
+.del-btn{width:36px;height:36px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-secondary);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.del-btn:hover{background:var(--color-background-danger);color:var(--color-text-danger);}
+.totals-area{border-top:0.5px solid var(--color-border-tertiary);padding-top:12px;margin-top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.tot-row{display:flex;gap:48px;font-size:14px;color:var(--color-text-secondary);}
+.tot-grand{font-size:17px;font-weight:500;color:var(--color-text-primary);}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1rem;}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center;}
+.stat-num{font-size:22px;font-weight:500;color:var(--color-text-primary);}
+.stat-lbl{font-size:12px;color:var(--color-text-secondary);margin-top:4px;}
+
+/* Invoice print */
+@media print{
+  .no-print{display:none!important;}
+  .inv-sheet{display:block!important;}
+}
+.inv-sheet{display:none;padding:1.5rem;}
+.inv-hdr{background:#1F3864;color:#fff;padding:1.25rem 1.5rem;border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0;display:flex;justify-content:space-between;align-items:center;}
+.inv-logo{font-size:20px;font-weight:500;letter-spacing:.1em;}
+.inv-sub{font-size:11px;opacity:.7;}
+.inv-info{text-align:left;font-size:13px;}
+.inv-body{border:0.5px solid var(--color-border-tertiary);border-top:none;padding:1.25rem;border-radius:0 0 var(--border-radius-lg) var(--border-radius-lg);}
+.inv-footer{font-size:12px;color:var(--color-text-secondary);text-align:center;margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--color-border-tertiary);}
+</style>
+
+<div class="app">
+<h2 class="sr-only">نظام AXON المتكامل — إدارة المخزون والفواتير</h2>
+
+<div class="tabs no-print">
+  <button class="tab active" onclick="showTab('inv')">🧾 فاتورة جديدة</button>
+  <button class="tab" onclick="showTab('stock')">📦 المخزون</button>
+  <button class="tab" onclick="showTab('history')">📋 السجل</button>
+</div>
+
+<!-- ===== INVOICE TAB ===== -->
+<div class="screen active" id="tab-inv">
+  <div class="card">
+    <p class="card-title">بيانات العميل</p>
+    <div class="grid3">
+      <div class="field">
+        <label>اسم العميل</label>
+        <input id="c-name" type="text" placeholder="محمد الراشدي" />
+      </div>
+      <div class="field">
+        <label>رقم الواتساب</label>
+        <input id="c-phone" type="text" placeholder="+968 9X XXX" />
+      </div>
+      <div class="field">
+        <label>رقم الفاتورة</label>
+        <input id="c-invnum" type="text" readonly />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">المنتجات</p>
+    <div class="prod-row-hdr">
+      <span>المنتج</span><span>الكمية</span><span>السعر (ر.ع)</span><span></span>
+    </div>
+    <div id="inv-rows"></div>
+    <button class="btn" style="width:100%;margin-top:4px;border-style:dashed;" onclick="addInvRow()">+ إضافة منتج</button>
+    <div class="totals-area">
+      <div class="tot-row"><span>المجموع:</span><span id="tot-sub">0.000 ر.ع</span></div>
+      <div class="tot-row tot-grand"><span>الإجمالي:</span><span id="tot-grand">0.000 ر.ع</span></div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary btn-full no-print" onclick="issueInvoice()">
+    <i class="ti ti-printer" aria-hidden="true"></i>  طباعة الفاتورة
+  </button>
+</div>
+
+<!-- ===== STOCK TAB ===== -->
+<div class="screen" id="tab-stock">
+  <div class="stats" id="stats-area"></div>
+  <div class="card">
+    <p class="card-title">إضافة / تعديل منتج</p>
+    <div class="grid3" style="margin-bottom:12px;">
+      <div class="field">
+        <label>اسم المنتج</label>
+        <input id="s-name" type="text" placeholder="ماوس Logitech G102" />
+      </div>
+      <div class="field">
+        <label>سعر البيع (ر.ع)</label>
+        <input id="s-price" type="number" step="0.001" placeholder="14.500" />
+      </div>
+      <div class="field">
+        <label>الكمية</label>
+        <input id="s-qty" type="number" placeholder="5" min="0" />
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addProduct()"><i class="ti ti-plus" aria-hidden="true"></i>  إضافة للمخزون</button>
+  </div>
+  <div class="card">
+    <p class="card-title">قائمة المنتجات</p>
+    <table class="tbl" id="stock-tbl">
+      <thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th></th></tr></thead>
+      <tbody id="stock-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== HISTORY TAB ===== -->
+<div class="screen" id="tab-history">
+  <div class="card">
+    <p class="card-title">سجل المبيعات</p>
+    <table class="tbl">
+      <thead><tr><th>رقم الفاتورة</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>المنتجات</th></tr></thead>
+      <tbody id="history-body"></tbody>
+    </table>
+    <p id="history-empty" style="text-align:center;color:var(--color-text-secondary);padding:1.5rem;font-size:13px;">لا توجد مبيعات بعد</p>
+  </div>
+</div>
+
+<!-- ===== INVOICE PRINT ===== -->
+<div class="inv-sheet no-print" id="inv-sheet">
+  <div class="inv-hdr">
+    <div><div class="inv-logo">AXON</div><div class="inv-sub">متجر إكسسوارات البي سي</div></div>
+    <div class="inv-info" id="inv-meta"></div>
+  </div>
+  <div class="inv-body">
+    <div id="inv-client-area" style="margin-bottom:1rem;"></div>
+    <table class="tbl"><thead><tr><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+    <tbody id="inv-print-rows"></tbody></table>
+    <div style="text-align:left;margin-top:1rem;font-size:16px;font-weight:500;color:#1F3864;" id="inv-print-total"></div>
+    <div class="inv-footer">شكراً لثقتكم بـ AXON — للتواصل والاستفسار عبر الواتساب</div>
+  </div>
+  <div style="display:flex;gap:12px;margin-top:1rem;" class="no-print">
+    <button class="btn btn-full" onclick="closeInvoice()"><i class="ti ti-arrow-right" aria-hidden="true"></i>  رجوع</button>
+    <button class="btn btn-primary btn-full" onclick="window.print()"><i class="ti ti-printer" aria-hidden="true"></i>  طباعة</button>
+  </div>
+</div>
+</div>
+
+<script>
+let products = [
+  {id:1, name:"ماوس Logitech G102", price:14.500, qty:5},
+  {id:2, name:"كيبورد Redragon K552", price:28.000, qty:3},
+  {id:3, name:"سماعة HyperX Cloud", price:35.000, qty:2},
+];
+let nextPid = 4;
+let invoiceRows = [];
+let nextRowId = 1;
+let invoiceNum = 1;
+let sales = [];
+
+function today(){
+  return new Date().toLocaleDateString('ar-OM',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function fmtInvNum(n){return 'FAT-'+String(n).padStart(3,'0');}
+
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  event.target.classList.add('active');
+  if(t==='stock') renderStock();
+  if(t==='history') renderHistory();
+}
+
+// ---- INVOICE ----
+function addInvRow(){
+  const id = nextRowId++;
+  invoiceRows.push(id);
+  const div = document.createElement('div');
+  div.className='prod-row';
+  div.id='irow-'+id;
+  const opts = products.map(p=>`<option value="${p.id}" data-price="${p.price}" data-qty="${p.qty}">${p.name} (${p.qty} متوفر)</option>`).join('');
+  div.innerHTML=`
+    <select id="ip-${id}" onchange="onProdChange(${id})"><option value="">-- اختر --</option>${opts}</select>
+    <input type="number" id="iq-${id}" value="1" min="1" style="text-align:center;" oninput="calcTotals()" />
+    <input type="number" id="ipr-${id}" step="0.001" readonly style="color:var(--color-text-secondary);" />
+    <button class="del-btn" onclick="delInvRow(${id})"><i class="ti ti-x" aria-hidden="true"></i></button>
+  `;
+  document.getElementById('inv-rows').appendChild(div);
+}
+
+function onProdChange(id){
+  const sel = document.getElementById('ip-'+id);
+  const opt = sel.options[sel.selectedIndex];
+  const price = opt.getAttribute('data-price') || '';
+  const maxQty = parseInt(opt.getAttribute('data-qty')) || 1;
+  document.getElementById('ipr-'+id).value = price ? parseFloat(price).toFixed(3) : '';
+  const qtyInput = document.getElementById('iq-'+id);
+  qtyInput.max = maxQty;
+  calcTotals();
+}
+
+function delInvRow(id){
+  invoiceRows = invoiceRows.filter(r=>r!==id);
+  document.getElementById('irow-'+id).remove();
+  calcTotals();
+}
+
+function calcTotals(){
+  let total = 0;
+  invoiceRows.forEach(id=>{
+    const qty = parseFloat(document.getElementById('iq-'+id)?.value)||0;
+    const price = parseFloat(document.getElementById('ipr-'+id)?.value)||0;
+    total += qty*price;
+  });
+  document.getElementById('tot-sub').textContent = total.toFixed(3)+' ر.ع';
+  document.getElementById('tot-grand').textContent = total.toFixed(3)+' ر.ع';
+}
+
+function issueInvoice(){
+  const name = document.getElementById('c-name').value||'عميل';
+  const phone = document.getElementById('c-phone').value||'—';
+  if(!invoiceRows.length){alert('أضف منتجاً واحداً على الأقل');return;}
+
+  let items=[]; let total=0; let valid=true;
+  invoiceRows.forEach(id=>{
+    const sel=document.getElementById('ip-'+id);
+    const pid=parseInt(sel.value);
+    if(!pid){valid=false;return;}
+    const qty=parseInt(document.getElementById('iq-'+id).value)||1;
+    const price=parseFloat(document.getElementById('ipr-'+id).value)||0;
+    const prod=products.find(p=>p.id===pid);
+    if(qty>prod.qty){alert(`الكمية المطلوبة من "${prod.name}" أكبر من المتوفر (${prod.qty})`);valid=false;return;}
+    items.push({name:prod.name,qty,price,sub:qty*price,pid});
+    total+=qty*price;
+  });
+  if(!valid) return;
+
+  // deduct stock
+  items.forEach(it=>{
+    const p=products.find(x=>x.id===it.pid);
+    if(p) p.qty-=it.qty;
+  });
+
+  const invNum = fmtInvNum(invoiceNum++);
+  document.getElementById('c-invnum').value = fmtInvNum(invoiceNum);
+
+  // save to history
+  sales.unshift({num:invNum,name,phone,date:today(),total,items});
+
+  // build print view
+  document.getElementById('inv-meta').innerHTML=`<div>فاتورة: <strong>${invNum}</strong></div><div>التاريخ: ${today()}</div>`;
+  document.getElementById('inv-client-area').innerHTML=`<p style="font-size:13px;color:var(--color-text-secondary);">العميل</p><strong style="font-size:15px;">${name}</strong><p style="font-size:13px;color:var(--color-text-secondary);margin-top:4px;">واتساب: ${phone}</p>`;
+  document.getElementById('inv-print-rows').innerHTML=items.map(it=>`<tr><td>${it.name}</td><td style="text-align:center">${it.qty}</td><td>${it.price.toFixed(3)} ر.ع</td><td>${it.sub.toFixed(3)} ر.ع</td></tr>`).join('');
+  document.getElementById('inv-print-total').textContent='الإجمالي: '+total.toFixed(3)+' ر.ع';
+
+  document.getElementById('inv-sheet').style.display='block';
+  document.querySelectorAll('.no-print').forEach(el=>{if(!el.closest('#inv-sheet'))el.style.display='none';});
+}
+
+function closeInvoice(){
+  document.getElementById('inv-sheet').style.display='none';
+  document.querySelectorAll('.no-print').forEach(el=>el.style.display='');
+  // reset form
+  invoiceRows=[];
+  document.getElementById('inv-rows').innerHTML='';
+  document.getElementById('c-name').value='';
+  document.getElementById('c-phone').value='';
+  calcTotals();
+  addInvRow();
+}
+
+// ---- STOCK ----
+function renderStock(){
+  const total = products.reduce((a,p)=>a+p.qty,0);
+  const low = products.filter(p=>p.qty>0&&p.qty<=2).length;
+  const out = products.filter(p=>p.qty===0).length;
+  document.getElementById('stats-area').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${products.length}</div><div class="stat-lbl">إجمالي المنتجات</div></div>
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-lbl">إجمالي القطع</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--color-text-danger)">${out}</div><div class="stat-lbl">نفذت من المخزون</div></div>
+  `;
+  document.getElementById('stock-body').innerHTML=products.map(p=>`
+    <tr>
+      <td>${p.name}</td>
+      <td>${p.price.toFixed(3)} ر.ع</td>
+      <td>${p.qty}</td>
+      <td><span class="badge ${p.qty===0?'badge-out':p.qty<=2?'badge-warn':'badge-ok'}">${p.qty===0?'نفذ':p.qty<=2?'قليل':'متوفر'}</span></td>
+      <td><button class="del-btn" onclick="deleteProduct(${p.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+    </tr>
+  `).join('');
+}
+
+function addProduct(){
+  const name=document.getElementById('s-name').value.trim();
+  const price=parseFloat(document.getElementById('s-price').value)||0;
+  const qty=parseInt(document.getElementById('s-qty').value)||0;
+  if(!name){alert('اكتب اسم المنتج');return;}
+  products.push({id:nextPid++,name,price,qty});
+  document.getElementById('s-name').value='';
+  document.getElementById('s-price').value='';
+  document.getElementById('s-qty').value='';
+  renderStock();
+  refreshInvSelects();
+}
+
+function deleteProduct(id){
+  products=products.filter(p=>p.id!==id);
+  renderStock();
+  refreshInvSelects();
+}
+
+function refreshInvSelects(){
+  const opts='<option value="">-- اختر --</option>'+products.map(p=>`<option value="${p.id}" data-price="${p.price}" data-qty="${p.qty}">${p.name} (${p.qty} متوفر)</option>`).join('');
+  invoiceRows.forEach(id=>{
+    const sel=document.getElementById('ip-'+id);
+    if(sel){const v=sel.value;sel.innerHTML=opts;sel.value=v;}
+  });
+}
+
+// ---- HISTORY ----
+function renderHistory(){
+  const body=document.getElementById('history-body');
+  const empty=document.getElementById('history-empty');
+  if(!sales.length){body.innerHTML='';empty.style.display='';return;}
+  empty.style.display='none';
+  body.innerHTML=sales.map(s=>`
+    <tr>
+      <td><strong>${s.num}</strong></td>
+      <td>${s.name}</td>
+      <td>${s.date}</td>
+      <td><strong>${s.total.toFixed(3)} ر.ع</strong></td>
+      <td style="font-size:12px;color:var(--color-text-secondary)">${s.items.map(i=>i.name+'×'+i.qty).join('، ')}</td>
+    </tr>
+  `).join('');
+}
+
+// init
+document.getElementById('c-invnum').value = fmtInvNum(invoiceNum);
+addInvRow();
+renderStock();
+</script>
